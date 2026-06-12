@@ -1,0 +1,39 @@
+# ==============================================================================
+# ESP32 Firewall Gateway - SDK Configuration Defaults
+# ==============================================================================
+
+# --- Target ---
+CONFIG_IDF_TARGET="esp32"
+
+# --- Wi-Fi ---
+CONFIG_ESP_WIFI_MODE_AP_STA=y
+
+# --- lwIP (Networking Stack) ---
+# Enable IP forwarding between interfaces (AP <-> STA)
+CONFIG_LWIP_IP_FORWARD=y
+
+# Enable NAT/NAPT support (ESP-IDF v5.x)
+# If your ESP-IDF version doesn't support this, comment it out.
+CONFIG_LWIP_IPV4_NAPT=y
+
+# Increase lwIP socket count for multiple listening sockets
+CONFIG_LWIP_MAX_SOCKETS=16
+
+# --- FreeRTOS ---
+CONFIG_FREERTOS_HZ=1000
+
+# --- Serial / UART ---
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
+
+# --- Task Watchdog ---
+CONFIG_ESP_TASK_WDT_TIMEOUT_S=10
+
+# --- Partition Table ---
+CONFIG_PARTITION_TABLE_SINGLE_APP=y
+
+# --- Log Level ---
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+CONFIG_LOG_DEFAULT_LEVEL=3
+
+# --- NVS ---
+CONFIG_NVS_ENCRYPTION=n
