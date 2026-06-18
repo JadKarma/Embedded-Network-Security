@@ -152,8 +152,12 @@ static void handle_tcp_client(int client_sock, uint16_t listen_port,
         memcpy(event.payload, recv_buf, copy_len);
         event.payload[copy_len] = '\0';
 
-        ESP_LOGI(TAG, "TCP packet: src=" IPSTR_NBO ":%u dst_port=%u size=%d",
-                 IP2STR_NBO(event.src_ip), event.src_port, event.dst_port, len);
+        {
+            char ip_str[16];
+            snprintf(ip_str, sizeof(ip_str), IPSTR_NBO, IP2STR_NBO(event.src_ip));
+            ESP_LOGI(TAG, "TCP packet: src=%s:%u dst_port=%u size=%d",
+                     ip_str, event.src_port, event.dst_port, len);
+        }
 
         if (xQueueSend(packet_queue, &event, pdMS_TO_TICKS(100)) != pdPASS) {
             ESP_LOGW(TAG, "packet_queue full, dropping TCP packet");
@@ -286,8 +290,12 @@ void packet_receiver_task(void *pvParameters)
             memcpy(event.payload, recv_buf, copy_len);
             event.payload[copy_len] = '\0';
 
-            ESP_LOGD(TAG, "UDP packet: src=" IPSTR_NBO ":%u dst_port=%u size=%d",
-                     IP2STR_NBO(event.src_ip), event.src_port, event.dst_port, len);
+            {
+                char ip_str[16];
+                snprintf(ip_str, sizeof(ip_str), IPSTR_NBO, IP2STR_NBO(event.src_ip));
+                ESP_LOGD(TAG, "UDP packet: src=%s:%u dst_port=%u size=%d",
+                         ip_str, event.src_port, event.dst_port, len);
+            }
 
             /* Push to packet queue for Firewall Task */
             if (xQueueSend(packet_queue, &event, pdMS_TO_TICKS(100)) != pdPASS) {
@@ -305,9 +313,12 @@ void packet_receiver_task(void *pvParameters)
                                      (struct sockaddr *)&client_addr,
                                      &addr_len);
             if (client_sock >= 0) {
-                ESP_LOGI(TAG, "TCP connection from " IPSTR_NBO ":%u",
-                         IP2STR_NBO(client_addr.sin_addr.s_addr),
-                         ntohs(client_addr.sin_port));
+                {
+                    char ip_str[16];
+                    snprintf(ip_str, sizeof(ip_str), IPSTR_NBO, IP2STR_NBO(client_addr.sin_addr.s_addr));
+                    ESP_LOGI(TAG, "TCP connection from %s:%u",
+                             ip_str, ntohs(client_addr.sin_port));
+                }
                 handle_tcp_client(client_sock, TCP_LISTEN_PORT, packet_queue);
             }
         }

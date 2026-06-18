@@ -270,8 +270,11 @@ void firewall_task(void *pvParameters)
                         /* Temp block expired */
                         tracker->is_temp_blocked = false;
                         tracker->block_until_ms  = 0;
-                        ESP_LOGI(TAG, "Temp block expired for " IPSTR_NBO,
-                                 IP2STR_NBO(packet.src_ip));
+                        {
+                            char ip_str[16];
+                            snprintf(ip_str, sizeof(ip_str), IPSTR_NBO, IP2STR_NBO(packet.src_ip));
+                            ESP_LOGI(TAG, "Temp block expired for %s", ip_str);
+                        }
                     }
                 }
 
@@ -291,9 +294,12 @@ void firewall_task(void *pvParameters)
                     tracker->is_temp_blocked = true;
                     tracker->block_until_ms  = now_ms + TEMP_BLOCK_DURATION_MS;
 
-                    ESP_LOGW(TAG, "[ALERT] Rate limit: src=" IPSTR_NBO " count=%u",
-                             IP2STR_NBO(packet.src_ip),
-                             (unsigned)tracker->packet_count);
+                    {
+                        char ip_str[16];
+                        snprintf(ip_str, sizeof(ip_str), IPSTR_NBO, IP2STR_NBO(packet.src_ip));
+                        ESP_LOGW(TAG, "[ALERT] Rate limit: src=%s count=%u",
+                                 ip_str, (unsigned)tracker->packet_count);
+                    }
                     goto apply_decision;
                 }
 
@@ -309,9 +315,12 @@ void firewall_task(void *pvParameters)
                     stats->port_scan_alerts++;
                     stats->blocked_packets++;
 
-                    ESP_LOGW(TAG, "[ALERT] Port scan: src=" IPSTR_NBO " unique_ports=%u",
-                             IP2STR_NBO(packet.src_ip),
-                             (unsigned)tracker->unique_port_count);
+                    {
+                        char ip_str[16];
+                        snprintf(ip_str, sizeof(ip_str), IPSTR_NBO, IP2STR_NBO(packet.src_ip));
+                        ESP_LOGW(TAG, "[ALERT] Port scan: src=%s unique_ports=%u",
+                                 ip_str, (unsigned)tracker->unique_port_count);
+                    }
                     goto apply_decision;
                 }
             }

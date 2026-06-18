@@ -117,13 +117,17 @@ static void forward_udp(int fwd_sock, const struct sockaddr_in *upstream_addr,
     xSemaphoreTake(mutex, portMAX_DELAY);
     if (sent >= 0) {
         stats->forwarding_successes++;
-        ESP_LOGD(TAG, "UDP forwarded %d bytes to %s:%d (src=" IPSTR_NBO ":%u)",
+        char ip_str[16];
+        snprintf(ip_str, sizeof(ip_str), IPSTR_NBO, IP2STR_NBO(decision->src_ip));
+        ESP_LOGD(TAG, "UDP forwarded %d bytes to %s:%d (src=%s:%u)",
                  sent, UPSTREAM_SERVER_IP, UPSTREAM_SERVER_PORT,
-                 IP2STR_NBO(decision->src_ip), decision->src_port);
+                 ip_str, decision->src_port);
     } else {
         stats->forwarding_errors++;
-        ESP_LOGW(TAG, "UDP forward failed: errno %d (src=" IPSTR_NBO ":%u)",
-                 errno, IP2STR_NBO(decision->src_ip), decision->src_port);
+        char ip_str[16];
+        snprintf(ip_str, sizeof(ip_str), IPSTR_NBO, IP2STR_NBO(decision->src_ip));
+        ESP_LOGW(TAG, "UDP forward failed: errno %d (src=%s:%u)",
+                 errno, ip_str, decision->src_port);
     }
     xSemaphoreGive(mutex);
 }
@@ -192,13 +196,17 @@ static void forward_tcp(const char *fwd_buf, int total_len,
     xSemaphoreTake(mutex, portMAX_DELAY);
     if (sent >= 0) {
         stats->forwarding_successes++;
-        ESP_LOGD(TAG, "TCP forwarded %d bytes to %s:%d (src=" IPSTR_NBO ":%u)",
+        char ip_str[16];
+        snprintf(ip_str, sizeof(ip_str), IPSTR_NBO, IP2STR_NBO(decision->src_ip));
+        ESP_LOGD(TAG, "TCP forwarded %d bytes to %s:%d (src=%s:%u)",
                  sent, UPSTREAM_SERVER_IP, UPSTREAM_SERVER_TCP_PORT,
-                 IP2STR_NBO(decision->src_ip), decision->src_port);
+                 ip_str, decision->src_port);
     } else {
         stats->forwarding_errors++;
-        ESP_LOGW(TAG, "TCP forward send failed: errno %d (src=" IPSTR_NBO ":%u)",
-                 errno, IP2STR_NBO(decision->src_ip), decision->src_port);
+        char ip_str[16];
+        snprintf(ip_str, sizeof(ip_str), IPSTR_NBO, IP2STR_NBO(decision->src_ip));
+        ESP_LOGW(TAG, "TCP forward send failed: errno %d (src=%s:%u)",
+                 errno, ip_str, decision->src_port);
     }
     xSemaphoreGive(mutex);
 }

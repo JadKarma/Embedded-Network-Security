@@ -145,10 +145,10 @@ typedef struct {
 
 /** Convert IPv4 uint32_t (network byte order) to printable octets */
 #define IP2STR_NBO(ip)  \
-    ((ip) & 0xFF),      \
-    (((ip) >> 8) & 0xFF),  \
-    (((ip) >> 16) & 0xFF), \
-    (((ip) >> 24) & 0xFF)
+    (unsigned int)((ip) & 0xFF),      \
+    (unsigned int)(((ip) >> 8) & 0xFF),  \
+    (unsigned int)(((ip) >> 16) & 0xFF), \
+    (unsigned int)(((ip) >> 24) & 0xFF)
 
 #define IPSTR_NBO   "%u.%u.%u.%u"
 

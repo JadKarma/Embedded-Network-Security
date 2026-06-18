@@ -19,4 +19,5 @@ idf_component_register(
         lwip
         driver
         esp_timer
+        esp_driver_gpio
 )
